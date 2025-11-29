@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Manipulation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-navigate {
+            background: green;
+        }
+
+        .btn-replace {
+            background: blue;
+            color: white;
+        }
+
+        .btn-reload {
+            background: orange;
+            color: white;
+        }
+
+        .preview {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .preview-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .preview-url {
+            color: #2196F3;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>URL Manipulation</h1>
+
+        <form id="urlForm">
+            <div class="form-group">
+                <label>Protocol:</label>
+                <select id="protocol">
+                    <option value="http:">http:</option>
+                    <option value="https:" selected>https:</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Hostname:</label>
+                <input type="text" id="hostname" placeholder="google.com" value="google.com">
+            </div>
+
+            <div class="form-group">
+                <label>Port (để trống nếu dùng mặc định):</label>
+                <input type="number" id="port" placeholder="3000">
+            </div>
+
+            <div class="form-group">
+                <label>Pathname:</label>
+                <input type="text" id="pathname" placeholder="/products/detail" value="/">
+            </div>
+
+            <div class="form-group">
+                <label>Search/Query:</label>
+                <input type="text" id="search" placeholder="?id=123&name=abc">
+            </div>
+
+            <div class="form-group">
+                <label>Hash:</label>
+                <input type="text" id="hash" placeholder="#section1">
+            </div>
+
+            <div class="preview">
+                <div class="preview-label">URL Preview:</div>
+                <div class="preview-url" id="urlPreview">https://google.com/</div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-navigate" onclick="navigateURL()">Navigate</button>
+                <button type="button" class="btn-replace" onclick="replaceURL()">Replace</button>
+                <button type="button" class="btn-reload" onclick="reloadPage()">Reload</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function buildURL() {
+            const protocol = document.getElementById('protocol').value;
+            const hostname = document.getElementById('hostname').value;
+            const port = document.getElementById('port').value;
+            const pathname = document.getElementById('pathname').value;
+            const search = document.getElementById('search').value;
+            const hash = document.getElementById('hash').value;
+
+            let url = protocol + '//' + hostname;
+            if (port) url += ':' + port;
+            url += pathname;
+            if (search) url += search;
+            if (hash) url += hash;
+
+            return url;
+        }
+
+        function updatePreview() {
+            const url = buildURL();
+            document.getElementById('urlPreview').textContent = url;
+        }
+
+        function navigateURL() {
+            const url = buildURL();
+            if (confirm('Chuyển đến URL:\n' + url + '\n\n')) {
+                location.assign(url);
+            }
+        }
+
+        function replaceURL() {
+            const url = buildURL();
+            if (confirm('Thay thế URL hiện tại bằng:\n' + url + '\n\n')) {
+                location.replace(url);
+            }
+        }
+
+        function reloadPage() {
+            if (confirm('Tải lại trang này?')) {
+                location.reload();
+            }
+        }
+
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('input', updatePreview);
+        });
+
+        updatePreview();
+    </script>
+</body>
+
+</html>

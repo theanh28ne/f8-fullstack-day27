@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Capture App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .camera-section {
+            margin-bottom: 30px;
+        }
+
+        .video-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        video {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            background: #000;
+            border-radius: 8px;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .photo-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: transform 0.1s;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background: green;
+            color: white;
+        }
+
+        .btn-stop {
+            background: red;
+            color: white;
+        }
+
+        .btn-capture {
+            background: blue;
+            color: white;
+        }
+
+        .btn-download {
+            background: orange;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .message.info {
+            background: #e3f2fd;
+            color: blue;
+        }
+
+        .message.error {
+            background: #ffebee;
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Camera Capture</h1>
+
+        <div class="camera-section">
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-start" id="startBtn" onclick="startCamera()">Start Camera</button>
+                <button class="btn-stop" id="stopBtn" onclick="stopCamera()" disabled>Stop Camera</button>
+                <button class="btn-capture" id="captureBtn" onclick="takePhoto()" disabled>Take Photo</button>
+            </div>
+
+            <div class="message info" id="message"></div>
+        </div>
+
+        <div class="photo-container">
+            <img id="photo" alt="Captured Photo">
+            <div class="button-group" style="margin-top: 15px;">
+                <button class="btn-download" id="downloadBtn" onclick="downloadPhoto()" disabled>Download Photo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const photo = document.getElementById('photo');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const messageDiv = document.getElementById('message');
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+
+                video.srcObject = stream;
+
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                captureBtn.disabled = false;
+
+            } catch (err) {
+                console.error('Error accessing camera: ', err);
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+
+                stream.getTracks().forEach(track => track.stop());
+
+                video.srcObject = null;
+                stream = null;
+
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                captureBtn.disabled = true;
+            }
+        }
+
+        function takePhoto() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageDataURL = canvas.toDataURL('image/png');
+            photo.src = imageDataURL;
+            photo.style.display = 'block';
+
+            downloadBtn.disabled = false;
+        }
+
+
+        function downloadPhoto() {
+
+            const link = document.createElement('a');
+
+            const timestamp = new Date().getTime();
+            link.download = 'photo_' + timestamp + '.png';
+
+            link.href = canvas.toDataURL();
+            link.click();
+
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Inspector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .property-item {
+            margin-bottom: 10px;
+            padding: 10px;
+        }
+
+
+        .property-value {
+            color: #555;
+            word-break: break-all;
+            font-family: monospace;
+            background: white;
+            padding: 8px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Location Inspector</h1>
+        <div id="locationInfo"></div>
+    </div>
+
+    <script>
+        function displayLocation() {
+            const properties = [
+                { name: 'href', value: location.href, desc: 'URL đầy đủ hiện tại' },
+                { name: 'protocol', value: location.protocol, desc: 'Giao thức đang sử dụng' },
+                { name: 'hostname', value: location.hostname, desc: 'Tên miền' },
+                { name: 'port', value: location.port || '(mặc định)', desc: 'Số cổng' },
+                { name: 'pathname', value: location.pathname, desc: 'Đường dẫn sau tên miền' },
+                { name: 'search', value: location.search || '(trống)', desc: 'Query string' },
+                { name: 'hash', value: location.hash || '(trống)', desc: 'Fragment identifier' },
+                { name: 'origin', value: location.origin, desc: 'Origin của URL' }
+            ];
+
+            const container = document.getElementById('locationInfo');
+
+            properties.forEach(prop => {
+                const div = document.createElement('div');
+                div.className = 'property-item';
+                div.innerHTML = `
+                    <div class="property-name">Property Name: location.${prop.name}</div>
+                    <div class="property-value">Current Value: ${prop.value}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        displayLocation();
+    </script>
+</body>
+
+</html>
